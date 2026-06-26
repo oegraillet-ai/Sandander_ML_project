@@ -1,188 +1,109 @@
-[![Shipping files](https://github.com/neuefische/ds-ml-project-template/actions/workflows/workflow-02.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/neuefische/ds-ml-project-template/actions/workflows/workflow-02.yml)
+# Kickstarter Success Prediction Project
 
-# Template Repo for ML Project
-
-This template repo will give you a good starting point for your second project. Besides the files used for creating a virtual environment, you will find a simple example of how to build a simple model in a python script. This is maybe the simplest way to do it. We train a simple model in the jupyter notebook, where we select only some features and do minimal cleaning. The output is then stored in simple python scripts.
-
-The data used for this is: [coffee quality dataset](https://github.com/jldbc/coffee-quality-database).
-
----
-
-## Set up a Kanban board on github
-
-Go to ML-Project Template.
-
-1. Click on "Use this Template" (Blue button)
-![alt text](./images/step_1a_new.png)
-
-1. Create new repository with relevant name, the owner should be your own account. 
-![alt text](./images/step_2_new.png)
-
-1. In your newly create repo, navigate to "Projects", and then click on "Link a project" (blue button). Normally you don't have created a project yet, so you can click the arrow navigation to create project on your profile. This project can be added at the end to your repository.
-![alt text](./images/add_project_new.png)
+By Mauro and Olivia  (26.06.2026)
 
 
-4.  You will be guided to your profiles projects and it will be shown a create project window. Choose "board" view and **not** "table" view.
- ![alt text](./images/choose_board.png)
-5. Now change the name of your board, to match that of your chosen ML project. Then click "Create project" blue button. Great you create Kanban Board
-![alt text](./images/create_project_new.png)
+## 1. Project Overview & Business Problem
+A Kickstarter is a crowdfunding platform where creators raise money from the public to fund their project or campaigns.
 
-6. Next, assign rights to all your team members by clicking on the 3 dots on the top right of the board, and then go to "Settings".
-![alt text](./images/kanban_settings.png)
+The objective of our project is to build supervised learning models to predict the success or failure of Kickstarter projects. Based on the business context, identifying those projects that succeed in their funding goal allows investors and the platform to optimize resource allocation and minimize the risk of backing initiatives that will ultimately fail. We compare our models with a baseline model to measure its performance. 
 
-
-7. Next, click on "Manage Access". Add your team mates by Searching for their github handle in the search window.Change their Role from ‘Write’ to ‘Admin’. Click on the blue button “Invite” to add them. Repeat for all team members.
-![alt text](./images/team_access_new.png
-)
-
-8. Next,go back to the kanban board and at the bottom  add action items with the relevant name e.g. “load data”, "get statistics", etc.
-![alt text](./images/load_data_item.png
-)
+- **Business goal:** predict whether a Kickstarter campaign will succeed or fail after the deadline.
 
 
-9. Convert added item to issue by clicking on the 3 dots on the particular added item.
-![alt text](./images/convert_to_issue.png
-)
+**Business value for stakeholders:**
 
-10. Then select the repo you created  for the issue to be added. (Select the project repo example “my-project-name”)
-![alt text](./images/select_repo.png
-)
+- For creators: know in advance if their campaign is likely to succeed, so they can adjust settings such as the goal, category, or duration accordingly
+- For backers: identify promising projects worth backing
+- For Kickstarter: recommend campaigns likely to succeed
 
-11. When in project repo, Go to issues, then go to milestones. 
-![alt text](./images/to_milestones.png
-)
+- How it works:
 
-12. Click on ”New milestone”.
-
-13. Give the milestone a due date and description as per the example provided by the coaches. Add description of: 
-
-    A) What needs to be completed to be done with the milestone
-
-    B) The definition of done: what will your result look like when you have completed the milestone? (check the provided format)
-![alt text](./images/new_milestone.png)
-
-14. Now navigate to "issues".
-
-15. Assign issues to milestones 
-![alt text](./images/milestone_to_issue_new.png)
-
-16. Give it assignees (people who will work on the task). 
-![alt text](./images/milestone_to_someone.png)
-
-### Optional: Add workflows
-
-Workflows can help you keep your kanban board automatically on track. 
-
-Select the project created in the steps above.  
-
-Click on the 3 dots to the far right of the board (...)
-
-Select workflow as the first option. 
-
-Activate the ones you feel necessary to your project
-
-Go back to your project repository (fraud detection))
-
-## Set up your Environment
+    - the creator sets a funding goal and deadline
+    - the backers pledge money to support the project
+    - if the goal is reached by the deadline, then the creator gets the money
+    - if the goal is NOT reached, then the backers get refunded (i.e., all-or-nothing model)
 
 
-
-### **`macOS`** type the following commands : 
-
-- For installing the virtual environment you can either use the [Makefile](Makefile) and run `make setup` or install it manually with the following commands:
-
-     ```BASH
-    make setup
-    ```
-    After that active your environment by following commands:
-    ```BASH
-    source .venv/bin/activate
-    ```
-Or ....
-- Install the virtual environment and the required packages by following commands:
-
-    ```BASH
-    pyenv local 3.11.3
-    python -m venv .venv
-    source .venv/bin/activate
-    pip install --upgrade pip
-    pip install -r requirements.txt
-    ```
-    
-### **`WindowsOS`** type the following commands :
-
-- Install the virtual environment and the required packages by following commands.
-
-   For `PowerShell` CLI :
-
-    ```PowerShell
-    pyenv local 3.11.3
-    python -m venv .venv
-    .venv\Scripts\Activate.ps1
-    python -m pip install --upgrade pip
-    pip install -r requirements.txt
-    ```
-
-    For `Git-bash` CLI :
-  
-    ```BASH
-    pyenv local 3.11.3
-    python -m venv .venv
-    source .venv/Scripts/activate
-    python -m pip install --upgrade pip
-    pip install -r requirements.txt
-    ```
-
-    **`Note:`**
-    If you encounter an error when trying to run `pip install --upgrade pip`, try using the following command:
-    ```Bash
-    python.exe -m pip install --upgrade pip
-    ```
+## 2. Initial Data Inspection (EDA)
+According to the `columsdata.md` report, the dataset is well-curated with **331,672 records** and **0.00% null values** across all columns. 
+*   **Key Numerical Features:** `usd_goal`, `usd_pledged`, `backers`.
+*   **Key Categorical Features:** `category`, `main_category`, `currency`, `country`.
+*   **Target Variable:** `success` (binary: 1 for success, 0 for failure).
 
 
-   
-## Usage
-
-In order to train the model and store test data in the data folder and the model in models run:
-
-**`Note`**: Make sure your environment is activated.
-
-```bash
-python example_files/train.py  
-```
-
-In order to test that predict works on a test set you created run:
-
-```bash
-python example_files/predict.py models/linear_regression_model.sav data/X_test.csv data/y_test.csv
-```
-
-## Limitations
-
-Development libraries are part of the production environment, normally these would be separate as the production code should be as slim as possible.
+## 2.1 Description of the initial variables
+| Variable | Description |
+|---|---|
+| `ID` | Unique identifier for each project |
+| `name` | Name of the project |
+| `category` | Subcategory of the project (e.g. "Tabletop Games") |
+| `main_category` | Main category (e.g. "Games", "Technology", "Art") |
+| `currency` | Currency used for the campaign |
+| `deadline` | Date the campaign ends |
+| `usd_goal` | Funding goal set by the creator in USD |
+| `launched` | Date the campaign was launched |
+| `success` | Campaign outcome: 1: `successful`, 0:`failed`
+| `backers` | Number of people who backed the project |
+| `country` | Country where the project was launched |
+| `usd_pledged` | Amount pledged in USD |
 
 
----
+## 2.2 Data transformations for preprocessing
 
-## Handling Merge Conflicts in Jupyter Notebooks
 
-When working in teams, `.ipynb` files can cause messy merge conflicts because they’re JSON-based.  
-We use **nbdime** to make this easy.
+- `deadline` and `launched` were transformed to date type
+- Campaign duration in days: `Duration` = `deadline` - `launched`
+- Month when the campaign was lunched:  `launch_month`  = `launched`.month() 
+- Month of the campaign deadline:  `deadline_month`  = `deadline`.month() 
+- Year when the campaign was lunched:  `launch_year`  = `launched`.year() 
+- Year of the campaign deadline:  `deadline_year`  = `deadline`.year() 
 
-### Setup (run once)
-```bash
-nbdime config-git --enable
-```
 
-### When a conflict happens
-```bash
-nbdime mergetool
-```
+- Dropped features that can cause data leakage:
+    - `backers` and `usd_pledged`: due to data leakage (only known after campaign ends)
+    - non-informative: `ID` and `name`
+    - highly correlated features: `main_category`(with category) and `currency` (with country)
+    - `deadline` and `launched`: due to feature transformation
 
-A web interface will open showing both notebook versions side by side.
-Choose what to keep, save and close tool, then:
-```bash
-git add your_notebook.ipynb
-git commit -m "Resolved notebook conflict"
-```
-That’s it — clean merges for notebooks!
+
+- **Features after preprocessing:**
+`category`, `country`, `usd_goal`, `campaign_days` and `launch_month`, `launch_year`, `deadline_month`, `deadline_year`, `Duration`, `success`
+
+- **Final dataset:** 331,370 observations and 9 features
+
+
+## 3. Evaluation Metrics
+As established in the methodology for high-stakes decisions (similar to *CharityML*), we prioritize **Precision** over Recall.
+
+- High **precision** means: (of all projects predicted as successful, how many actually succeed?)
+    - fewer FPs (projects predicted successful but actually fail)
+    - is useful for investors (backers) to know which projects to back and for kickstart to give high confidence recommendations
+
+- Recall (of all projects that actually succeed, how many were identify?)
+- High recall means:
+   - most future winners were found
+    - fewer FNs
+    - useful for backers, so they don't miss promising projects and for screening goog opportunities
+
+Since we are concerned about helping investors choose projects, then we prioritize:
+- Precision for success
+- F1 for success
+- ROC-AUC
+
+
+## 4. Content of the repository
+
+The included directories are described as follows:
+
+- EDA_FE: notebook files with EDA, and feature engineering and preprocessing
+
+- experimental_models: here we experimented with different parameters and dataset the different developed models: logistic regression (baseline model), XGBoost. Notice that some results may look different because they may not be using the last dataset version. It contains file requirements_experimentalMethods.txt (by Olivia)
+
+- final_models: contains python files of logistic regression (baseline model), XGBoost, AdaBoost, and CATBoost. All python files, training and test datasets, and respective graphs and result reports are included here. (By Mauro)
+
+- Data: contains the original dataset from Kaggle(https://www.kaggle.com/datasets/kemical/kickstarter-projects) and the modified/pre-processed versions used for our analysis.
+
+- KickStarters_presentation.pdf is the presentation of results.
+
+**Note:** The results included in the presentation are the ones generated with the python files.
